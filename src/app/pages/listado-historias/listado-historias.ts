@@ -34,7 +34,20 @@ export class ListadoHistoriasComponent implements OnInit {
   }
 
   cargarHistorias(): void {
-    const todas = this.historiasService.obtenerTodasLasLeyendas();
+    const todasCrudas = this.historiasService.obtenerTodasLasLeyendas();
+
+    // Adaptamos HistoriaItem[] (id: number) a Leyenda[] (id: string)
+    const todas: Leyenda[] = todasCrudas.map((h: any) => ({
+      id: String(h.id ?? ''),
+      titulo: h.titulo,
+      descripcion: h.descripcion || 'Relato compartido por la comunidad.',
+      imagen: h.imagen,
+      categoria: h.categoria,
+      ubicacion: h.ubicacion,
+      autor: h.autor || 'Cronista Dolorense',
+      calificacionPromedio: h.calificacionPromedio || 0,
+      totalVotos: h.totalVotos || 0
+    }));
 
     if (this.categoriaSeleccionada) {
       const catLimpia = this.categoriaSeleccionada.toLowerCase().trim();
@@ -48,7 +61,7 @@ export class ListadoHistoriasComponent implements OnInit {
 
   calificar(leyenda: Leyenda, puntos: number): void {
     this.historiasService.calificarHistoria(leyenda.titulo, puntos);
-    this.cargarHistorias(); // Recarga promedios en pantalla
+    this.cargarHistorias();
   }
 
   obtenerMiVoto(titulo: string): number {
