@@ -1,5 +1,6 @@
 <div class="historias-container">
   <div class="main-content">
+    <!-- Encabezado y Buscador -->
     <div class="header-section">
       <a routerLink="/categorias" class="btn-back">
         ← {{ esMisHistorias ? 'MIS HISTORIAS' : (categoriaSeleccionada || 'TODAS LAS HISTORIAS') }}
@@ -20,49 +21,61 @@
       </div>
     </div>
 
+    <!-- Lista de Historias Filtradas -->
     <ng-container *ngIf="!esMisHistorias">
       <div class="grid-historias" *ngIf="leyendasFiltradas.length > 0; else sinResultados">
-        <div *ngFor="let leyenda of leyendasFiltradas" class="card-historia" style="height: auto; display: flex; flex-direction: column;">
+        <div *ngFor="let leyenda of leyendasFiltradas" class="card-historia">
           <div class="img-wrapper">
             <img [src]="leyenda.imagen" [alt]="leyenda.titulo" (error)="$any($event.target).src = 'imagen/fondo.jpg'" />
           </div>
-          <div class="card-info" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+
+          <div class="card-info">
             <div>
               <h3>{{ leyenda.titulo }}</h3>
 
-              <p class="autor-link" style="font-size: 0.85rem; margin-bottom: 6px; color: #ccc;">
+              <p class="autor-link">
                 Subido por:
-                <a [routerLink]="['/perfil/autor', leyenda.autor || 'Cronista Dolorense']"
-                   style="color: #f5b301; font-weight: bold; text-decoration: underline; cursor: pointer;">
+                <a [routerLink]="['/perfil/autor', leyenda.autor || 'Cronista Dolorense']">
                   {{ leyenda.autor || 'Cronista Dolorense' }}
                 </a>
               </p>
 
               <p>{{ leyenda.descripcion }}</p>
               <span class="badge-cat" *ngIf="leyenda.categoria">{{ leyenda.categoria }}</span>
+
+              <div class="audio-controls">
+                <button type="button" class="btn-audio btn-play" (click)="reproducirVoz(leyenda)">
+                  🔊 Escuchar
+                </button>
+                <button type="button" class="btn-audio btn-pause" *ngIf="historiaReproduciendo === leyenda.titulo" (click)="pausarVoz()">
+                  ⏸️ Pausar
+                </button>
+                <button type="button" class="btn-audio btn-stop" *ngIf="historiaReproduciendo === leyenda.titulo" (click)="detenerVoz()">
+                  ⏹️ Detener
+                </button>
+              </div>
             </div>
 
-            <!-- Barra inferior con Estrellas y Botón Favorito bien visible -->
-            <div class="calificacion-box" style="margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-              <div>
+            <div class="calificacion-box">
+              <div class="estrellas-grupo">
                 <span
                   *ngFor="let star of estrellas"
+                  class="estrella-btn"
                   (click)="calificar(leyenda, star)"
-                  [style.color]="star <= obtenerMiVoto(leyenda.titulo) ? '#f5b301' : '#888'"
-                  style="font-size: 1.35rem; cursor: pointer; margin-right: 2px;"
+                  [class.activa]="star <= obtenerMiVoto(leyenda.titulo)"
                   title="Calificar con {{ star }} estrellas">
                   ★
                 </span>
-                <span style="font-size: 0.85rem; color: #ddd; margin-left: 4px;">
+                <span class="promedio-texto">
                   {{ leyenda.calificacionPromedio || 0 }} ({{ leyenda.totalVotos || 0 }})
                 </span>
               </div>
 
               <button
                 type="button"
-                (click)="marcarFavorito(leyenda)"
-                style="background: rgba(255, 255, 255, 0.12); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 20px; padding: 5px 12px; cursor: pointer; font-size: 0.85rem; font-weight: 600;">
-                ❤️ Favorito
+                class="btn-favorito-card"
+                (click)="marcarFavorito(leyenda)">
+                <span>❤️</span> Favorito
               </button>
             </div>
           </div>

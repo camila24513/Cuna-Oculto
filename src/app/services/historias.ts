@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Leyenda, LEYENDAS_MOCK } from '../models/leyenda.model';
 
 export interface HistoriaItem {
   id: number;
@@ -6,8 +7,11 @@ export interface HistoriaItem {
   categoria: string;
   descripcion?: string;
   ubicacion?: string;
+  autor?: string;
   fecha: string;
   imagen: string;
+  calificacionPromedio?: number;
+  totalVotos?: number;
 }
 
 @Injectable({
@@ -30,7 +34,9 @@ export class HistoriasService {
         {
           id: 1,
           titulo: 'La Casa de los Lamentos',
-          categoria: 'Mitos dolorenses',
+          categoria: 'Mitos Dolorenses',
+          descripcion: 'Relato tradicional sobre los ecos y misterios de una antigua casona.',
+          autor: 'Cronista Dolorense',
           fecha: '12 Nov 2026',
           imagen: 'fondoapp.png'
         }
@@ -53,15 +59,60 @@ export class HistoriasService {
     return JSON.parse(localStorage.getItem(this.KEY_PUBLICADAS) || '[]');
   }
 
+  // Combina las publicadas por usuarios + todas las leyendas del catálogo (LEYENDAS_MOCK)
   obtenerTodasLasLeyendas(): HistoriaItem[] {
-    return this.obtenerPublicadas();
+    const publicadas = this.obtenerPublicadas();
+
+    const mocksAdaptados: HistoriaItem[] = LEYENDAS_MOCK.map((m, index) => ({
+      id: Number(m.id) || (1000 + index),
+      titulo: m.titulo,
+      categoria: m.categoria,
+      descripcion: m.descripcion,
+      ubicacion: m.ubicacion,
+      autor: m.autor || (index % 2 === 0 ? 'Cronista Dolorense' : 'Archivo Histórico'),
+      fecha: 'Leyenda Tradicional',
+      imagen: m.imagen
+    }));
+
+    const todas = [...publicadas, ...mocksAdaptados];
+
+    return todas.map(h => {
+      const stats = this.obtenerStatsCalificacion(h.titulo);
+      return {
+        ...h,
+        autor: h.autor || 'Cronista Dolorense',
+        calificacionPromedio: stats.promedio,
+        totalVotos: stats.total
+      };
+    });
+  }
+
+  obtenerHistoriasPorAutor(nombreAutor: string): Leyenda[] {
+    const autorLimpio = nombreAutor.toLowerCase().trim();
+    return this.obtenerTodasLasLeyendas()
+      .filter(h => (h.autor || '').toLowerCase().trim() === autorLimpio)
+      .map(h => ({
+        id: String(h.id),
+        titulo: h.titulo,
+        descripcion: h.descripcion || '',
+        imagen: h.imagen,
+        categoria: h.categoria,
+        ubicacion: h.ubicacion,
+        autor: h.autor,
+        calificacionPromedio: h.calificacionPromedio,
+        totalVotos: h.totalVotos
+      }));
   }
 
   publicarHistoria(historia: Omit<HistoriaItem, 'id' | 'fecha'>, borradorId?: number): void {
     const lista = this.obtenerPublicadas();
+    const usuarioActivo = JSON.parse(localStorage.getItem('usuario_activo') || 'null');
+    const nombreAutor = historia.autor || usuarioActivo?.nombre || 'Narrador Dolorense';
+
     const nueva: HistoriaItem = {
       ...historia,
       id: Date.now(),
+      autor: nombreAutor,
       fecha: new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }),
       imagen: historia.imagen || 'fondoapp.png'
     };
@@ -118,10 +169,10 @@ export class HistoriasService {
 
   toggleFavorito(historia: HistoriaItem): boolean {
     let lista = this.obtenerFavoritos();
-    const existe = lista.some(h => h.id === historia.id);
+    const existe = lista.some(h => h.id === historia.id || h.titulo === historia.titulo);
 
     if (existe) {
-      lista = lista.filter(h => h.id !== historia.id);
+      lista = lista.filter(h => h.id !== historia.id && h.titulo !== historia.titulo);
       localStorage.setItem(this.KEY_FAVORITOS, JSON.stringify(lista));
       return false;
     } else {
@@ -131,7 +182,7 @@ export class HistoriasService {
     }
   }
 
-  // --- CALIFICACIONES (ESTRELLAS DE HOME Y LISTADO) ---
+  // --- CALIFICACIONES ---
   calificarHistoria(titulo: string, puntos: number): void {
     const data = JSON.parse(localStorage.getItem(this.KEY_CALIFICACIONES) || '{}');
     if (!data[titulo]) {

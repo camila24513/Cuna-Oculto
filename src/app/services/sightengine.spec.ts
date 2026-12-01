@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { Sightengine } from './sightengine';
+import { SightengineService } from './sightengine';
 
-describe('Sightengine', () => {
-  let service: Sightengine;
+describe('SightengineService', () => {
+  let service: SightengineService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(Sightengine);
+    service = TestBed.inject(SightengineService);
   });
 
   it('should be created', () => {

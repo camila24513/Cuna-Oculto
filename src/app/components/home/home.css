@@ -214,3 +214,26 @@
   color: #ffffff;
   transform: scale(1.05);
 }
+
+
+.btn-favorito {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, rgba(230, 57, 70, 0.25), rgba(168, 28, 42, 0.3));
+  color: #ffccd2;
+  border: 1px solid rgba(230, 57, 70, 0.6);
+  border-radius: 20px;
+  padding: 6px 15px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.btn-favorito:hover {
+  background: linear-gradient(135deg, #e63946, #b51d29);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(230, 57, 70, 0.45);
+  transform: translateY(-2px);
+}
