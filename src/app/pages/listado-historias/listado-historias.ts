@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Leyenda } from '../../models/leyenda.model';
 import { LEYENDAS_MOCK } from '../../models/leyendas.mock';
+import { MiniMapaComponent } from '../../components/mini-mapa/mini-mapa';
 
 @Component({
   selector: 'app-listado-historias',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, MiniMapaComponent],
   templateUrl: './listado-historias.html',
   styleUrls: ['./listado-historias.css']
 })
@@ -58,7 +59,6 @@ export class ListadoHistoriasComponent implements OnInit, OnDestroy {
     );
   }
 
-  // Métodos de control de audio / voz
   reproducirVoz(leyenda: Leyenda): void {
     if (!('speechSynthesis' in window)) return;
 
@@ -69,8 +69,10 @@ export class ListadoHistoriasComponent implements OnInit, OnDestroy {
 
     window.speechSynthesis.cancel();
 
-    this.utterance = new SpeechSynthesisUtterance(`${leyenda.titulo}. ${leyenda.descripcion}`);
+    const textoCompleto = `${leyenda.titulo}. Ubicación: ${leyenda.ubicacion || 'Dolores Hidalgo'}. ${leyenda.descripcion}`;
+    this.utterance = new SpeechSynthesisUtterance(textoCompleto);
     this.utterance.lang = 'es-MX';
+    this.utterance.rate = 0.95;
     
     this.utterance.onend = () => {
       this.historiaReproduciendo = null;

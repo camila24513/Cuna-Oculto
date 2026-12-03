@@ -1,6 +1,5 @@
 <div class="historias-container">
   <div class="main-content">
-    <!-- Encabezado y Buscador -->
     <div class="header-section">
       <a routerLink="/categorias" class="btn-back">
         ← {{ esMisHistorias ? 'MIS HISTORIAS' : (categoriaSeleccionada || 'TODAS LAS HISTORIAS') }}
@@ -21,10 +20,9 @@
       </div>
     </div>
 
-    <!-- Lista de Historias Filtradas -->
     <ng-container *ngIf="!esMisHistorias">
       <div class="grid-historias" *ngIf="leyendasFiltradas.length > 0; else sinResultados">
-        <div *ngFor="let leyenda of leyendasFiltradas" class="card-historia">
+        <div *ngFor="let leyenda of leyendasFiltradas; let i = index" class="card-historia">
           <div class="img-wrapper">
             <img [src]="leyenda.imagen" [alt]="leyenda.titulo" (error)="$any($event.target).src = 'imagen/fondo.jpg'" />
           </div>
@@ -33,7 +31,20 @@
             <p>{{ leyenda.descripcion }}</p>
             <span class="badge-cat" *ngIf="leyenda.categoria">{{ leyenda.categoria }}</span>
 
-            <!-- Controles de Audio (Reproducir, Pausa y Detener) -->
+            <div class="ubicacion-section" *ngIf="leyenda.ubicacion">
+              <div class="ubicacion-label">
+                <span>📍</span>
+                <span>{{ leyenda.ubicacion }}</span>
+              </div>
+              <app-mini-mapa 
+                *ngIf="leyenda.lat && leyenda.lng"
+                [lat]="leyenda.lat" 
+                [lng]="leyenda.lng" 
+                [titulo]="leyenda.titulo"
+                [idUnico]="(leyenda.id || 'mapa') + '-' + i">
+              </app-mini-mapa>
+            </div>
+
             <div class="audio-controls">
               <button (click)="reproducirVoz(leyenda)" class="btn-audio play" title="Reproducir">
                 ▶️ Reproducir
